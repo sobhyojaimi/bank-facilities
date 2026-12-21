@@ -1822,6 +1822,7 @@ async function afterAuth() {
   if (cos.length === 1) { loginFactory(cos[0]); return; }
   $('#gate').classList.remove('hidden'); renderCards(); renderNameBox(); renderConn();
   $('#gAdmin').textContent = 'دخول الإدارة المالية (بكلمة مرور المدير)';
+  /*gFootHide*/ { const anyAdmin = Object.values(permsAll()).some(x => x && x.admin); document.querySelector('#gate .g-foot').classList.toggle('hidden', anyAdmin); }
   if (!cos.length) gMsg('لم تُحدد لحسابك أي شركة بعد. اطلب من الإدارة المالية إضافة صلاحياتك من صفحة «الصلاحيات».', true);
 }
 $('#lgForm').onsubmit = async e => { e.preventDefault(); const email = $('#lgE').value.trim(), password = $('#lgP').value; if (!email || !password) { showLogin('اكتب البريد وكلمة المرور.'); return; }
