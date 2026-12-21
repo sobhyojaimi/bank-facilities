@@ -542,7 +542,7 @@ function normalize(d) { if (!d.settings || typeof d.settings !== 'object') d.set
   if (!d.settings.units_v2) { d.settings.units_v2 = 1; for (const e of d.entities) if (e.name === 'MOHAMMED S. ALOJAIMI AND PARTNER' && (!e.factory || e.factory === 'DP')) e.factory = 'HQ'; } }
 const unitsLS = () => { try { return JSON.parse(store.get('bf_units') || '{}'); } catch (e) { return {}; } };
 const uset = k => (DATA && DATA.settings[k]) || unitsLS()[k] || {};
-const ownerOf = f => uset('owners')[f] || '';
+const ownerOf = f => { const P = (DATA && DATA.settings.perms) || {}; return Object.keys(P).filter(e => !P[e].admin && (P[e].cos || []).includes(f)).map(e => P[e].name || e.split('@')[0]).join('، '); };
 const arOf = f => { if (LANG === 'en') return ''; const v = uset('fac_ar')[f] || ''; return v === f ? '' : v; };
 async function ensurePerm(h) { const o = {mode: 'readwrite'}; if ((await h.queryPermission(o)) === 'granted') return true; return (await h.requestPermission(o)) === 'granted'; }
 
@@ -1268,7 +1268,7 @@ VIEWS.settings = () => {
     el('div', {class: 'actions'}, el('button', {class: 'btn', onclick: downloadTemplate}, 'تنزيل القالب'), el('button', {class: 'btn primary', onclick: importDialog}, 'استيراد من Excel'))));
   // ===== المصانع =====
   const used = f => ['lgs', 'lcs', 'loans', 'acceptances'].reduce((a, c) => a + DATA[c].filter(it => facOf(it) === f).length, 0);
-  const fc = el('div', {class: 'card'}, el('h2', {text: 'الشركات'}), el('p', {class: 'note', text: 'أضف شركة جديدة هنا، وحدد اسمها العربي والمسئول عنها وشعارها ورمز دخولها. لا يمكن حذف شركة عليها بنود.'}));
+  const fc = el('div', {class: 'card'}, el('h2', {text: 'الشركات'}), el('p', {class: 'note', text: 'أضف شركة جديدة هنا، وحدد اسمها العربي وشعارها. المسئول عن كل شركة هو المستخدم الذي له صلاحية عليها في صفحة «الصلاحيات». لا يمكن حذف شركة عليها بنود.'}));
   const ftb = el('tbody');
   DATA.factories.forEach(f => {
     const n = used(f);
@@ -1284,7 +1284,7 @@ VIEWS.settings = () => {
       commit(d => { if (['lgs', 'lcs', 'loans', 'acceptances'].some(c => d[c].some(it => facOf(it, d) === f))) { alertBox('لا يمكن الحذف', 'هذه الشركة عليها بنود.'); return false; } d.factories = d.factories.filter(x => x !== f); }, {col: 'factories', ref: f, action: 'حذف', details: 'حذف الشركة ' + f});
     }}, 'حذف');
     const inp = (key, ph, act) => { const i = el('input', {value: (DATA.settings[key] || {})[f] || '', placeholder: ph, dir: 'auto', style: 'width:100%;min-width:130px;border:1px solid #cfd8e3;border-radius:6px;padding:5px 8px;font:inherit'}); i.onchange = () => { const v = i.value.trim(); commit(d => { d.settings[key] = d.settings[key] || {}; if (v) d.settings[key][f] = v; else delete d.settings[key][f]; }, {col: 'factories', ref: f, action: act, details: f + ': ' + (v || '—')}); }; return i; };
-    ftb.append(el('tr', {style: 'cursor:default'}, el('td', null, facDot(f)), el('td', null, inp('fac_ar', 'الاسم بالعربي', 'تعديل الاسم العربي')), el('td', null, inp('owners', 'اسم المسئول', 'تعيين المسئول')), el('td', null, logoCell(f, f)), el('td', null, pinCell(f)), el('td', {class: 'n', text: n}), el('td', null, el('div', {class: 'actions'}, ren, del))));
+    ftb.append(el('tr', {style: 'cursor:default'}, el('td', null, facDot(f)), el('td', null, inp('fac_ar', 'الاسم بالعربي', 'تعديل الاسم العربي')), el('td', null, logoCell(f, f)), el('td', {class: 'n', text: n}), el('td', null, el('div', {class: 'actions'}, ren, del))));
   });
   const newFac = el('input', {placeholder: 'اسم الشركة الجديدة (مثال: SWANCO-CCR)'});
   const addFac = () => {
@@ -1293,7 +1293,7 @@ VIEWS.settings = () => {
     commit(d => { if (!d.factories.includes(n)) d.factories.push(n); }, {col: 'factories', ref: n, action: 'إضافة', details: 'شركة جديدة: ' + n}).then(ok => { if (ok) toast('تمت إضافة الشركة ' + n); });
   };
   newFac.addEventListener('keydown', e => { if (e.key === 'Enter') addFac(); });
-  fc.append(el('div', {class: 'tablewrap'}, el('table', null, el('thead', null, el('tr', null, el('th', {text: 'الشركة'}), el('th', {text: 'الاسم بالعربي'}), el('th', {text: 'المسئول'}), el('th', {text: 'الشعار'}), el('th', {text: 'رمز الدخول'}), el('th', {class: 'n', text: 'عدد البنود'}), el('th', {text: ''}))), ftb)),
+  fc.append(el('div', {class: 'tablewrap'}, el('table', null, el('thead', null, el('tr', null, el('th', {text: 'الشركة'}), el('th', {text: 'الاسم بالعربي'}), el('th', {text: 'الشعار'}), el('th', {class: 'n', text: 'عدد البنود'}), el('th', {text: ''}))), ftb)),
     el('div', {class: 'toolbar', style: 'margin-top:10px'}, newFac, el('button', {class: 'btn primary', onclick: addFac}, '+ إضافة شركة')));
   fc.append(el('div', {class: 'toolbar', style: 'margin-top:14px;border-top:1px solid var(--line);padding-top:12px'}, el('b', {text: 'شعار المجموعة (يظهر للإدارة وفي شاشة الدخول):'}), logoCell('__group', 'المجموعة')));
   sec.append(fc);
