@@ -604,6 +604,10 @@ function lcLink(col, it) {
     return el('div', {class: 'lclink', text: inAcc ? (net ? '↳ قُبل منه ' + fmt(acc) + ' — في القبولات' : '↳ قُبل بالكامل (' + fmt(acc) + ') — في القبولات') : (net ? '↳ مستخدم منه ' + fmt(acc) : '↳ مستخدم بالكامل (' + fmt(acc) + ')')}); }
   if (col === 'acceptances' && it.lc_number) return el('div', {class: 'lclink', text: '↳ من الاعتماد ' + it.lc_number});
   return null; }
+// نص البحث لأي بند: بالعربي وبالإنجليزي معاً، حتى يعمل البحث في النسختين
+function searchText(col, it) { const f = facOf(it), parts = [it.number, it.lc_number, it.bank, bankName(it.bank), f, arOf(f), ufText(it), it.beneficiary, it.kind, it.note, it.bank_name, TYPE_ONE[col], it.status, fmt(amt(col, it)), String(amt(col, it))];
+  if (LANG === 'en') [bankName(it.bank), f, arOf(f), ufText(it), TYPE_ONE[col], it.status].forEach(x => { if (x) parts.push(tr(x)); });
+  return parts.filter(Boolean).join(' ').toLowerCase(); }
 function xFull(it) { return xNote(it) ? 'التسهيل باسم ' + facLbl(facOf(it)) + ' ومستخدم لصالح ' + ufText(it) : ufText(it); }
 function xChip(it) { const n = xNote(it); return n ? el('span', {class: 'xchip x-' + n[1], title: n[0], text: (n[1] === 'in' ? '⇠ ' : '⇢ ') + n[0]}) : null; }
 function xBanner(cols) { if (!partial()) return null; let iN = 0, iA = 0, oN = 0, oA = 0;
@@ -781,7 +785,7 @@ function listView(col) {
   function rowsNow() {
     const qq = f.q.trim().toLowerCase();
     let rows = DATA[col].filter(it => inFac(it) && (!f.bank || it.bank === f.bank) && (f.status === 'open' ? (it.status === ON || it.status === REVIEW) : (!f.status || it.status === f.status)));
-    if (qq) rows = rows.filter(it => Object.values(it).filter(v => typeof v !== 'object').join(' ').toLowerCase().includes(qq) || facOf(it).toLowerCase().includes(qq) || ufText(it).toLowerCase().includes(qq));
+    if (qq) rows = rows.filter(it => Object.values(it).filter(v => typeof v !== 'object').join(' ').toLowerCase().includes(qq) || searchText(col, it).includes(qq));
     const val = (it, k) => k === 'user_fac' ? ufText(it) : k === 'rate' ? ((rateOf(it) || {v: -1}).v) : k === 'factory' ? facOf(it) : k === 'net' ? amt('lcs', it) : k === 'bank' ? bankName(it.bank) : (it[k] === undefined ? '' : it[k]);
     rows.sort((a, b) => { const x = val(a, f.sort), y = val(b, f.sort); return (typeof x === 'number' && typeof y === 'number' ? x - y : String(x || '￿').localeCompare(String(y || '￿'))) * f.dir; });
     return rows;
@@ -1032,7 +1036,7 @@ F.schedule.bucket = F.schedule.bucket || ''; F.schedule.view = F.schedule.view |
 VIEWS.schedule = () => {
   const f = F.schedule, sec = el('section');
   f.q = f.q || ''; const qq = f.q.trim().toLowerCase();
-  const hit = r => !qq || [r.ref, r.it.number, r.it.lc_number, bankName(r.it.bank), r.it.bank, facOf(r.it), arOf(facOf(r.it)), ufText(r.it), r.it.beneficiary, r.it.kind, r.it.note, r.it.bank_name, TYPE_ONE[r.col], fmt(r.amount), String(r.amount)].filter(Boolean).join(' ').toLowerCase().includes(qq);
+  const hit = r => !qq || searchText(r.col, r.it).includes(qq);
   const base = schedRows(f.st).filter(r => (!f.bank || r.it.bank === f.bank) && hit(r));
   // شريط الأدوات
   const bs = el('select', {onchange: e => { f.bank = e.target.value; render(); }}, el('option', {value: '', text: 'كل البنوك'}), ...DATA.banks.map(b => el('option', {value: b.name, text: bankName(b.name)}))); bs.value = f.bank;
