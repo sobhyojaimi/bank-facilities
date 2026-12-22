@@ -193,7 +193,7 @@ tbody tr:hover{background:#f5f9ff}
 tr.r-bad{background:var(--badbg)}tr.r-warn{background:var(--warnbg)}tr.r-off td{color:#9aa3af}
 tfoot td{font-weight:600;background:#f7f9fc;border-bottom:0}
 .ltr{direction:ltr;unicode-bidi:plaintext;text-align:right}
-.field input.uf-neon{border:2px solid #1e90ff;box-shadow:0 0 0 1px rgba(30,144,255,.35),0 0 10px rgba(30,144,255,.55),0 0 18px rgba(30,144,255,.25);background:#f7fbff}.field input.uf-neon:focus{outline:none;border-color:#0a7cff;box-shadow:0 0 0 2px rgba(10,124,255,.45),0 0 14px rgba(10,124,255,.75),0 0 26px rgba(10,124,255,.35)}
+.field input.uf-neon{border-color:#9cc4f2;box-shadow:0 0 4px rgba(30,144,255,.18)}.field input.uf-neon:focus{border-color:#5a9ce8;box-shadow:0 0 6px rgba(30,144,255,.28)}
 .btn.btn-edit{background:#e67e22;border-color:#d35400;color:#fff;font-weight:700}.btn.btn-edit:hover{background:#d35400}
 .btn.btn-close{background:#c0392b;border-color:#a93226;color:#fff;font-weight:700}.btn.btn-close:hover{background:#a93226}
 .pchk{display:flex;justify-content:center}.pchk input{width:18px;height:18px;accent-color:#0f766e;cursor:pointer}
@@ -365,19 +365,19 @@ const statusBadge = s => el('span', {class: 'badge ' + (s === ON ? 'b-ok' : s ==
 
 const COLS = {
   lgs: {title: 'خطابات الضمان', one: 'خطاب ضمان', date: 'expiry', dateLabel: 'تاريخ الانتهاء', amount: r => num(r.amount),
-    fields: [['number', 'رقم الخطاب', 'text'], ['bank', 'البنك', 'bank', true], ['entity', 'الشركة', 'entity', true], ['user_fac', 'المستفيد النهائي (الشركة المستخدمة للتسهيل)', 'userfac'], ['beneficiary', 'المستفيد', 'text'],
+    fields: [['number', 'رقم الخطاب', 'text'], ['bank', 'البنك', 'bank', true], ['entity', 'الشركة', 'entity', true], ['user_fac', 'المستفيد النهائي', 'userfac'], ['beneficiary', 'المستفيد', 'text'],
       ['kind', 'نوع الضمان', ['Advance Payment', 'Performance Bond', 'Bid Bond', 'Financial guarantee', 'Other']], ['amount', 'المبلغ (ريال)', 'number', true], ['expiry', 'تاريخ الانتهاء', 'date'], ['status', 'الحالة', STATUSES], ['note', 'ملاحظات', 'textarea']],
     cols: [['number', 'رقم الخطاب'], ['bank', 'البنك', 'bank'], ['factory', 'الشركة'], ['user_fac', 'المستفيد النهائي', 'uf'], ['beneficiary', 'المستفيد'], ['kind', 'النوع'], ['amount', 'المبلغ (ريال)', 'n'], ['expiry', 'الانتهاء', 'd'], ['status', 'الحالة', 's'], ['alert', 'تنبيه', 'a']]},
   lcs: {title: 'الاعتمادات المستندية', one: 'اعتماد', date: 'expiry', dateLabel: 'تاريخ الانتهاء', amount: r => num(r.amount_sar) - num(r.accepted_sar),
-    fields: [['number', 'رقم الاعتماد', 'text'], ['bank', 'البنك', 'bank', true], ['entity', 'الشركة', 'entity', true], ['user_fac', 'المستفيد النهائي (الشركة المستخدمة للتسهيل)', 'userfac'], ['beneficiary', 'المستفيد (المورد)', 'text'],
+    fields: [['number', 'رقم الاعتماد', 'text'], ['bank', 'البنك', 'bank', true], ['entity', 'الشركة', 'entity', true], ['user_fac', 'المستفيد النهائي', 'userfac'], ['beneficiary', 'المستفيد (المورد)', 'text'],
       ['currency', 'العملة', ['SAR', 'USD', 'EUR', 'CNY']], ['amount_fc', 'المبلغ بالعملة', 'number', true], ['rate', 'سعر الصرف (1 للريال)', 'number'], ['accepted_sar', 'المقبول منه (ريال)', 'number'], ['expiry', 'تاريخ الانتهاء', 'date'], ['status', 'الحالة', STATUSES], ['note', 'ملاحظات', 'textarea']],
     cols: [['number', 'رقم الاعتماد'], ['bank', 'البنك', 'bank'], ['factory', 'الشركة'], ['user_fac', 'المستفيد النهائي', 'uf'], ['beneficiary', 'المستفيد'], ['currency', 'العملة'], ['amount_sar', 'المبلغ (ريال)', 'n'], ['accepted_sar', 'المقبول', 'n'], ['net', 'الصافي', 'n'], ['expiry', 'الانتهاء', 'd'], ['status', 'الحالة', 's'], ['alert', 'تنبيه', 'a']]},
   loans: {title: 'القروض والتمويل', one: 'قرض', date: 'maturity', dateLabel: 'تاريخ الاستحقاق', amount: r => num(r.principal),
-    fields: [['number', 'رقم القرض', 'text'], ['kind', 'نوع التمويل', ['LCR', 'DPS', 'LOAN', 'LOAN&Insta.', 'فائدة إضافية']], ['bank', 'البنك', 'bank', true], ['entity', 'الشركة', 'entity', true], ['user_fac', 'المستفيد النهائي (الشركة المستخدمة للتسهيل)', 'userfac'],
+    fields: [['number', 'رقم القرض', 'text'], ['kind', 'نوع التمويل', ['LCR', 'DPS', 'LOAN', 'LOAN&Insta.', 'فائدة إضافية']], ['bank', 'البنك', 'bank', true], ['entity', 'الشركة', 'entity', true], ['user_fac', 'المستفيد النهائي', 'userfac'],
       ['principal', 'الأصل (ريال)', 'number', true], ['interest', 'الفائدة (ريال)', 'number'], ['maturity', 'تاريخ الاستحقاق', 'date'], ['status', 'الحالة', STATUSES], ['note', 'ملاحظات', 'textarea']],
     cols: [['number', 'رقم القرض'], ['kind', 'النوع'], ['bank', 'البنك', 'bank'], ['factory', 'الشركة'], ['user_fac', 'المستفيد النهائي', 'uf'], ['principal', 'الأصل (ريال)', 'n'], ['interest', 'الفائدة', 'n'], ['rate', 'نسبة الفائدة', 'r'], ['maturity', 'الاستحقاق', 'd'], ['status', 'الحالة', 's'], ['alert', 'تنبيه', 'a']]},
   acceptances: {title: 'القبولات', one: 'قبول', date: 'maturity', dateLabel: 'تاريخ الاستحقاق', amount: r => num(r.amount_sar),
-    fields: [['number', 'رقم القبول', 'text'], ['lc_number', 'رقم الاعتماد', 'text'], ['bank', 'البنك', 'bank', true], ['entity', 'الشركة', 'entity', true], ['user_fac', 'المستفيد النهائي (الشركة المستخدمة للتسهيل)', 'userfac'],
+    fields: [['number', 'رقم القبول', 'text'], ['lc_number', 'رقم الاعتماد', 'text'], ['bank', 'البنك', 'bank', true], ['entity', 'الشركة', 'entity', true], ['user_fac', 'المستفيد النهائي', 'userfac'],
       ['amount_fc', 'المبلغ بالعملة', 'number'], ['amount_sar', 'المبلغ (ريال)', 'number', true], ['maturity', 'تاريخ الاستحقاق', 'date'], ['status', 'الحالة', STATUSES], ['note', 'ملاحظات', 'textarea']],
     cols: [['number', 'رقم القبول'], ['lc_number', 'رقم الاعتماد'], ['bank', 'البنك', 'bank'], ['factory', 'الشركة'], ['user_fac', 'المستفيد النهائي', 'uf'], ['amount_sar', 'المبلغ (ريال)', 'n'], ['maturity', 'الاستحقاق', 'd'], ['status', 'الحالة', 's'], ['alert', 'تنبيه', 'a']]}
 };
@@ -1379,11 +1379,11 @@ function inputFor(fd, val, it) {
   if (Array.isArray(type)) { inp = el('select', {name: k}, el('option', {value: '', text: '—'}), ...type.map(o => el('option', {value: o, text: o}))); if (v && !type.includes(v)) inp.append(el('option', {value: v, text: v})); }
   else if (type === 'bank') { inp = el('select', {name: k}, el('option', {value: '', text: '— اختر البنك —'}), ...DATA.banks.map(b => el('option', {value: b.name, text: bankName(b.name)}))); if (v && !DATA.banks.some(b => b.name === v)) inp.append(el('option', {value: v, text: v + ' (غير معرّف)'})); }
   else if (type === 'entity') { const allow = allowedEntities(); inp = el('select', {name: k}, el('option', {value: '', text: '— اختر الشركة —'}), ...allow.map(n => el('option', {value: n, text: n + (arOf(n) ? ' — ' + arOf(n) : '')}))); if (v && !allow.includes(v)) inp.append(el('option', {value: v, text: v})); }
-  else if (type === 'userfac') { inp = el('input', {name: k, type: 'text', list: 'ufList', class: 'uf-neon', placeholder: 'اختر شركة من القائمة أو اكتب اسماً مخصصاً — اتركه فارغاً إن كانت الشركة نفسها'}); }
+  else if (type === 'userfac') { inp = el('input', {name: k, type: 'text', list: 'ufList', class: 'uf-neon', placeholder: 'اختياري — شركة أو اسم'}); }
   else if (type === 'textarea') inp = el('textarea', {name: k, rows: 2});
   else inp = el('input', {name: k, type: type === 'number' ? 'number' : type === 'date' ? 'date' : 'text', step: type === 'number' ? 'any' : null});
   inp.value = v === undefined || v === null ? '' : v; if (req) inp.required = true;
-  return el('label', {class: 'field' + (type === 'textarea' || type === 'userfac' ? ' wide' : '')}, label + (req ? ' *' : ''), inp);
+  return el('label', {class: 'field' + (type === 'textarea' ? ' wide' : '')}, label + (req ? ' *' : ''), inp);
 }
 function formModal(title, fields, it, onSave, onDelete, intro) {
   const ov = $('#overlay'), m = $('#modal'); m.replaceChildren();
