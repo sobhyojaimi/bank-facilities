@@ -924,7 +924,7 @@ function exportDialog(scopeDefault) {
     el('div', {class: 'opt'}, el('b', {text: 'البنود:'}), radio('st', 'open', 'القائمة وتحت المراجعة فقط', true), radio('st', 'all', 'كل البنود بما فيها المسددة والمغلقة', false))
   ], 'تصدير', f => ({scope: f.elements.scope.value, closed: f.elements.st.value === 'all', fac: f.elements.fac ? f.elements.fac.value : ''})).then(o => { if (!o) return;
     if (!o.fac) { exportXLSX(o); return; }
-    const sv = {fac: AF.fac, cos: new Set(AF.cos)}; AF.fac = o.fac === '*' ? '' : o.fac; AF.cos.clear();
+    const sv = {fac: AF.fac, cos: new Set(AF.cos)}; AF.fac = ''; AF.cos = o.fac === '*' ? new Set() : new Set([o.fac]);
     try { exportXLSX(o); } finally { AF.fac = sv.fac; AF.cos = sv.cos; } });
 }
 function exportXLSX(opt) {
@@ -992,7 +992,7 @@ function exportXLSX(opt) {
       r++; rows[r - 1] = [C('إجمالي ' + COLS[col].title, 6), C('', 6), C('', 6), C('', 6), C('', 6), C('', 6), C({f: 'SUM(G' + first + ':G' + (r - 1) + ')'}, 7), C('', 6), C('', 6), C('', 6)]; subs.push('G' + r);
       r++; }
     r++; rows[r - 1] = [C('الإجمالي العام — ' + cnt + ' بند', 6), C('', 6), C('', 6), C('', 6), C('', 6), C('', 6), C(subs.length ? {f: subs.join('+')} : 0, 7), C('', 6), C('', 6), C('', 6)];
-    sheets.push({name: 'القائمة', widths: [22, 22, 12, 34, 13, 11, 18, 13, 34, 30], rows, freeze: 2, merge: ['A1:J1', 'A2:J2']});
+    sheets.push({name: 'القائمة', widths: [22, 22, 12, 34, 13, 11, 18, 13, 34, 30], rows, merge: ['A1:J1', 'A2:J2']});
   }
   if (all || opt.scope === 'schedule') {
     const sr = schedRows();
