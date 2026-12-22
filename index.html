@@ -1248,7 +1248,10 @@ VIEWS.perms = () => {
     const boxes = facs.map(f => { const c = el('input', {type: 'checkbox'}); c.checked = !!u.admin || (u.cos || []).includes(f); c.disabled = !!u.admin;
       c.onchange = () => save(em, x => { const set = new Set(x.cos || []); c.checked ? set.add(f) : set.delete(f); x.cos = facs.filter(k => set.has(k)); }, (c.checked ? 'إضافة ' : 'إزالة ') + f); return el('label', {class: 'pchk'}, c); });
     const del = me ? el('span', {class: 'note', text: 'حسابك'}) : (() => { const b = el('button', {class: 'btn small danger', onclick: async () => { if (!confirmInline(b)) return; if (ACCTS && ACCTS[em]) { try { await usersFn('delete', {email: em}); } catch (e) { alertBox('تعذّر حذف الحساب', e.message); return; } } await commit(d => { delete (d.settings.perms || {})[em]; }, {col: 'perms', ref: em, action: 'حذف مستخدم', details: em}); loadAccts(true); }}, 'حذف'); return b; })();
-    const nm = el('div', null, el('b', {text: u.name || em.split('@')[0]}), el('div', {class: 'note ltr', text: em}), em.endsWith('@' + LOGIN_DOMAIN) ? el('div', {class: 'note'}, 'اسم الدخول: ', el('b', {class: 'ltr', text: em.split('@')[0]})) : null,
+    const nm = el('div', null, el('b', {text: u.name || em.split('@')[0]}), el('div', {class: 'note ltr', text: em}), el('div', {class: 'note'}, 'اسم الدخول: ', el('b', {class: 'ltr', text: loginOf(em) || '—'}), ' ', el('button', {class: 'linkbtn', onclick: () => { const cur = loginOf(em); const v = (prompt('اسم الدخول الجديد (حروف إنجليزية أو أرقام أو . _ -):', cur) || '').trim().toLowerCase(); if (!v || v === cur) return;
+        if (!/^[a-z0-9._-]{2,40}$/.test(v)) { alertBox('اسم غير صالح', 'استخدم حروفاً إنجليزية أو أرقاماً أو . _ - فقط، بدون مسافات (من 2 إلى 40 حرفاً).'); return; }
+        const other = Object.keys(P).find(x => x !== em && loginOf(x) === v); if (other) { alertBox('الاسم مستخدم', 'اسم الدخول «' + v + '» مستخدم لـ ' + other + '.'); return; }
+        save(em, x => { x.login = v; }, 'اسم الدخول: ' + v); }}, 'تعديل')),
       el('button', {class: 'linkbtn', onclick: () => { const n = (prompt('اسم المستخدم:', u.name || '') || '').trim(); if (n) save(em, x => { x.name = n; }, 'الاسم: ' + n); }}, 'تعديل الاسم'));
     return [nm, acctCell(em), el('label', {class: 'pchk'}, adm)].concat(boxes, [del]); });
   card.append(el('div', {class: 'tbl-wrap'}, table(head, head.map(() => 0), rows)));
@@ -1741,6 +1744,7 @@ async function usersFn(action, body) {
 async function loadAccts(force) { if (ACCTS && !force) return; try { const r = await usersFn('list'); ACCTS = {}; for (const u of r.users || []) ACCTS[u.email] = u; ACCTS_ERR = ''; } catch (e) { ACCTS = null; ACCTS_ERR = e.message; } if (TAB === 'perms') render(); }
 const pwPrompt = (title, label) => dialog(title, [el('label', {class: 'field'}, label, el('input', {type: 'text', name: 'p', class: 'ltr', autocomplete: 'off'}))], 'حفظ', f => { const v = f.elements.p.value; return v.length < 6 ? {error: '6 أحرف أو أرقام على الأقل.'} : v; });
 const myEmail = () => ((SESSION && SESSION.user && SESSION.user.email) || '').toLowerCase();
+const loginOf = em => { const P = (DATA && DATA.settings.perms) || {}; const u = P[em] || {}; return u.login || (em.endsWith('@alojaimi.com') ? em.split('@')[0] : ''); };
 const permsAll = () => (DATA && DATA.settings.perms) || {};
 const permOf = () => permsAll()[myEmail()] || null;
 const allowedCos = () => { const p = permOf(); if (!p || !DATA) return []; return p.admin ? DATA.factories.slice() : (p.cos || []).filter(f => DATA.factories.includes(f)); };
@@ -1826,7 +1830,7 @@ async function afterAuth() {
   if (!cos.length) gMsg('لم تُحدد لحسابك أي شركة بعد. اطلب من الإدارة المالية إضافة صلاحياتك من صفحة «الصلاحيات».', true);
 }
 const LOGIN_DOMAIN = 'alojaimi.com';
-$('#lgForm').onsubmit = async e => { e.preventDefault(); let email = $('#lgE').value.trim().toLowerCase(); const password = $('#lgP').value; if (email && !email.includes('@')) email += '@' + LOGIN_DOMAIN; if (!email || !password) { showLogin('اكتب اسم المستخدم وكلمة المرور.'); return; }
+$('#lgForm').onsubmit = async e => { e.preventDefault(); let email = $('#lgE').value.trim().toLowerCase(); const password = $('#lgP').value; if (email && !email.includes('@')) { let hit = null; try { const {data} = await SB.functions.invoke('bf-users', {body: {action: 'resolve', login: email}}); hit = data && data.email; } catch (er) {} email = hit || (email + '@' + LOGIN_DOMAIN); } if (!email || !password) { showLogin('اكتب اسم المستخدم وكلمة المرور.'); return; }
   const btn = $('#lgBtn'); btn.disabled = true; btn.textContent = '…';
   try { const {data, error} = await SB.auth.signInWithPassword({email, password}); if (error) { showLogin(/invalid/i.test(error.message) ? 'اسم المستخدم أو كلمة المرور غير صحيحة.' : error.message); return; } useSession(data.session); $('#lgP').value = ''; await afterAuth(); }
   catch (er) { showLogin('تعذّر الاتصال: ' + (er && er.message || er)); } finally { btn.disabled = false; btn.textContent = 'دخول'; } };
